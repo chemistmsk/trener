@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Цепочки: Кислородсодержащие</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Unbounded:wght@600&display=swap" rel="stylesheet">
+<style>
+
+
+:root{--pu:#8153EC;--pu-d:#6a3fd6;--lv:#EFEAFF;--lv2:#E3DAFF;--ln:#D9CCFF;--ink:#1d1b26;--grey:#737373;--ok:#1f9d6b;--ok-bg:#e3f6ee;--bad:#e0475b;--bad-bg:#fde8eb;--bg:#f7f5ff;--card:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Montserrat,system-ui,sans-serif;font-weight:500}
+.wrap{max-width:720px;margin:0 auto;padding:24px 16px 48px}
+.back{display:inline-flex;gap:6px;color:var(--pu);font-weight:600;font-size:14px;text-decoration:none;margin-bottom:14px}
+.head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.head h1{font-family:Unbounded,Montserrat,sans-serif;font-weight:600;color:var(--pu);font-size:24px;margin:0}
+.head span{color:#be9fff;font-size:15px}
+.line{height:3px;width:220px;border-radius:2px;background:linear-gradient(90deg,var(--pu),#c553ec);margin-bottom:22px}
+.card{background:var(--card);border-radius:18px;padding:24px;box-shadow:0 2px 0 var(--ln),0 10px 30px rgba(129,83,236,.08)}
+.pill{display:inline-block;font-family:Unbounded,Montserrat,sans-serif;font-size:13px;color:var(--pu);background:var(--lv);border:1.5px solid var(--pu);border-radius:7px;padding:4px 10px;box-shadow:3px -2px 0 var(--lv2)}
+label{display:block;font-weight:600;margin:18px 0 6px}
+input.name{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1.5px solid var(--ln);border-radius:12px;outline:none}
+input.name:focus{border-color:var(--pu)}
+.rules{margin:16px 0 0;padding-left:20px;line-height:1.6}
+.rules b{color:var(--pu)}
+.btn{font:inherit;font-weight:700;font-size:16px;border:0;border-radius:12px;padding:13px 22px;cursor:pointer;background:var(--pu);color:#fff}
+.btn:hover{background:var(--pu-d)}
+.btn.ghost{background:var(--lv);color:var(--pu)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:20px}
+.err{color:var(--bad);font-size:14px;margin-top:8px;min-height:18px}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--grey);margin-bottom:8px}
+.bar{height:8px;background:var(--lv);border-radius:6px;overflow:hidden;margin-bottom:18px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--pu),#c553ec);width:0;transition:width .3s}
+.lvl{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--pu);background:var(--lv);padding:4px 9px;border-radius:20px}
+.q{text-align:center;margin:4px 0 10px;color:var(--grey);font-size:15px}
+.el{display:flex;justify-content:center;align-items:center;gap:14px;margin:6px 0 20px}
+.sym{font-size:44px;font-weight:700;color:var(--pu);background:var(--lv);border-radius:14px;padding:6px 16px;box-shadow:inset 0 -3px 0 var(--pu);line-height:1.2}
+.sym sup{font-size:.45em}
+.el small{display:block;color:var(--grey);font-size:14px}
+.el b{font-size:18px}
+/* layers */
+.scheme{display:flex;align-items:flex-start;justify-content:center;gap:6px;font-weight:700}
+.nuc{color:var(--pu);font-size:24px;height:84px;display:flex;align-items:center;margin-right:2px}
+.shell{display:flex;flex-direction:column;align-items:center;gap:6px}
+.arc{align-self:flex-start;width:23px;height:84px;border-right:3px solid var(--pu);border-radius:0 50% 50% 0 / 0 50% 50% 0;opacity:.55}
+.shell .cell{width:46px;height:44px;font-size:20px}
+.cell{width:56px;height:52px;text-align:center;font:700 22px Montserrat,sans-serif;border:1.5px solid var(--ln);border-radius:12px;outline:none;color:var(--ink);background:#fff}
+.cell:focus{border-color:var(--pu)}
+.cell.right{border-color:var(--ok);background:var(--ok-bg)}
+.cell.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.lwrap{overflow-x:auto;padding:4px 2px 8px;-webkit-overflow-scrolling:touch}
+.ladder{--c:32px;display:grid;grid-template-columns:repeat(19,var(--c));grid-auto-rows:var(--c);width:max-content;margin:0 auto}
+.ll{display:flex;align-items:center;justify-content:flex-end;padding-right:5px;font-weight:700;font-size:13px;color:var(--ink);white-space:nowrap}
+.orb{width:var(--c);height:var(--c);border:0;outline:1.5px solid var(--pu);outline-offset:-.75px;background:#fff;font:700 16px Montserrat,sans-serif;color:var(--pu);cursor:pointer;padding:0;letter-spacing:-2px;display:grid;place-items:center}
+.orb:hover{background:var(--lv)}
+.orb .ar{height:80%;width:auto;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.orb .pair{display:flex;gap:1px;height:100%;align-items:center;justify-content:center}
+.orb:focus-visible{outline:3px solid #c553ec;z-index:1}
+.orb:disabled{cursor:default}
+.orb.right{outline-color:var(--ok);background:var(--ok-bg);color:var(--ok);z-index:1}
+.orb.wrong{outline-color:var(--bad);background:var(--bad-bg);color:var(--bad);z-index:2}
+.ll.right{color:var(--ok)} .ll.wrong{color:var(--bad)}
+.mini{--c:20px;margin-top:10px}
+.mini .orb{font-size:11px;outline-color:var(--ok);color:var(--ok);background:#fff;letter-spacing:-1px}
+.mini .ll{font-size:10px;padding-right:3px}
+.swipe{display:none;font-size:12px;color:var(--grey);text-align:center}
+@media (max-width:560px){.ladder{--c:26px}.orb{font-size:13px}.swipe{display:block}}
+/* config */
+.subs{display:grid;grid-template-columns:repeat(8,1fr);gap:8px}
+.sub{display:flex;flex-direction:column;align-items:center;gap:4px}
+.sub span{font-weight:700;font-size:16px}
+.sub em{font-style:normal;font-size:11px;color:var(--grey)}
+.sub .cell{width:100%;max-width:58px;height:48px;font-size:20px}
+.order{font-size:12px;color:var(--grey);text-align:center;margin-top:8px}
+.preview{text-align:center;font-size:20px;font-weight:600;margin-top:14px;min-height:30px;letter-spacing:.3px}
+.fb{margin-top:18px;border-radius:12px;padding:14px 16px;line-height:1.55;display:none}
+.fb.ok{display:block;background:var(--ok-bg)} .fb.bad{display:block;background:var(--bad-bg)}
+.fb b.h{display:block;margin-bottom:2px}
+.fb.ok b.h{color:var(--ok)} .fb.bad b.h{color:var(--bad)}
+.hint{font-size:13px;color:var(--grey);margin-top:12px;text-align:center}
+.res-name{font-size:18px;font-weight:700}
+.res-meta{color:var(--grey);font-size:14px;margin-top:4px}
+.score{display:flex;align-items:center;gap:20px;margin:22px 0;flex-wrap:wrap}
+.score .big{font-family:Unbounded,Montserrat,sans-serif;font-size:64px;color:var(--pu);line-height:1}
+.score .big small{font-size:.45em;color:var(--grey)}
+.score .verdict{font-size:18px;font-weight:700}
+.score .pct{color:var(--grey);font-size:14px;margin-top:4px}
+.grid{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin-bottom:20px}
+.grid div{aspect-ratio:1;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff}
+.grid .g{background:var(--ok)} .grid .r{background:var(--bad)}
+.mist h3{font-size:15px;margin:0 0 8px;color:var(--pu)}
+.mist table{width:100%;border-collapse:collapse;font-size:14px}
+.mist td,.mist th{border:1px solid var(--ln);padding:6px 8px;text-align:left;vertical-align:top}
+.mist td{overflow-wrap:anywhere}
+.mist th{background:var(--lv);color:var(--pu)}
+.mist .no{color:var(--bad);font-weight:600} .mist .yes{color:var(--ok);font-weight:600}
+.perfect{background:var(--ok-bg);color:var(--ok);font-weight:700;border-radius:12px;padding:12px 16px}
+.foot{font-size:12px;color:var(--grey);margin-top:16px}
+.hidden{display:none}
+@media (max-width:560px){
+  .subs{grid-template-columns:repeat(4,1fr)}
+  .card{padding:18px}
+  .cell{width:48px;height:48px;font-size:20px}
+  .score .big{font-size:52px}
+  .grid{gap:4px}
+}
+
+.levels{display:grid;gap:10px;margin-top:16px}
+.lv-btn{display:flex;align-items:center;gap:14px;text-align:left;font:inherit;background:#fff;border:1.5px solid var(--ln);border-radius:14px;padding:14px 16px;cursor:pointer;color:var(--ink)}
+.lv-btn:hover{border-color:var(--pu)}
+.lv-btn .dot{flex:none;width:40px;height:40px;border-radius:12px;background:var(--lv);color:var(--pu);display:grid;place-items:center;font-weight:700;font-size:16px}
+.lv-btn b{display:block;font-size:17px}
+.lv-btn small{display:block;color:var(--grey);font-size:13px;line-height:1.4;margin-top:2px}
+.lv-note{color:var(--grey);font-size:13px;margin:14px 0 0}
+.nm{text-align:center;font-size:24px;font-weight:700;color:var(--pu);background:var(--lv);border-radius:14px;padding:12px 16px;box-shadow:inset 0 -3px 0 var(--pu);margin:4px auto 16px;width:fit-content;max-width:100%}
+.fin{display:block;width:100%;font:600 30px Montserrat,sans-serif;line-height:1.6;height:auto;min-height:72px;text-align:center;padding:8px 12px 14px;overflow:visible;border:1.5px solid var(--ln);border-radius:14px;outline:none;color:var(--ink);letter-spacing:.5px;background:#fff}
+.fin:focus{border-color:var(--pu)}
+.fin.right{border-color:var(--ok);background:var(--ok-bg)} .fin.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.kb{margin-top:12px;display:grid;gap:6px}
+.kb .r{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}
+.key{font:600 15px Montserrat,sans-serif;padding:9px 0;border-radius:9px;border:1px solid var(--ln);background:#fff;color:var(--ink);cursor:pointer;min-width:0}
+.key:hover{border-color:var(--pu)}
+.key.d{background:var(--lv);color:var(--pu)}
+.key.w{grid-column:span 2;background:#f1edfb;font-size:13px}
+.mist td{overflow-wrap:anywhere}
+@media (max-width:400px){.key{font-size:14px;padding:8px 0}.fin{font-size:26px}.nm{font-size:20px}}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{font:600 14.5px Montserrat,sans-serif;padding:13px 8px;border-radius:14px;border:1.5px solid var(--ln);background:#fff;color:var(--ink);cursor:pointer;line-height:1.3;min-width:0;overflow-wrap:normal;hyphens:none;text-align:center}
+.mono .opt{font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.opt:hover{border-color:var(--pu)}
+.opt.right{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.wrong{background:var(--bad);border-color:var(--bad);color:#fff}
+.opt.dim{opacity:.45}
+.opt:disabled{cursor:default}
+.q b{color:var(--pu)}
+.rx{text-align:center;font-size:20px;font-weight:700;color:var(--pu);background:var(--lv);border-radius:14px;padding:12px 14px;box-shadow:inset 0 -3px 0 var(--pu);line-height:1.5;margin:0 0 16px;overflow-wrap:anywhere}
+.rx.rxe{font-size:18px;color:var(--ink)}.rx.big{font-size:40px;padding:16px}
+.rx sup{font-size:.6em;color:#d23c8a;font-weight:700}
+.nw{white-space:nowrap}
+.sol{display:block;font-size:15px;color:#d23c8a;margin-top:4px}
+.fb{overflow-wrap:anywhere}.fb .eq{display:block;margin:4px 0;font-weight:700}.fb sup{font-size:.7em;line-height:0}
+.tabl{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:14px}
+.tabl .lv-btn{flex-direction:column;justify-content:center;align-items:center;padding:12px 4px;border-radius:12px;gap:4px;min-width:0;text-align:center}
+.tabl .lv-btn b{font-size:14px}
+.tabl .lv-btn .lv-best{margin:0;font-size:11px;padding:2px 5px}
+@media (max-width:400px){.rx{font-size:17px}.rx.rxe{font-size:16px}.opt{font-size:13px}.mono .opt{font-size:16px}}
+.fb ul.why{margin:6px 0 0;padding-left:18px;font-size:13.5px}.fb ul.why li{margin:3px 0}
+.rx.big{font-size:30px}
+.opts.zones{grid-template-columns:1fr;gap:8px}
+.opts.zones .opt{display:flex;align-items:center;gap:10px;text-align:left;padding:12px 14px}
+.zd{flex:none;width:14px;height:14px;border-radius:50%}.z1{background:#e0475b}.z2{background:#f0a43a}.z3{background:#9ad07a}.z4{background:#5aa6e8}.z5{background:#4b3bd6}
+.opt.right .zd,.opt.wrong .zd{box-shadow:0 0 0 2px #fff}
+.rx.rimg{background:#fff;padding:14px;box-shadow:inset 0 -3px 0 var(--pu),0 0 0 1.5px var(--ln)}
+.rx.rimg img,.st{display:block;margin:0 auto;max-width:100%;height:auto}
+.rx.rsys{font-size:17px;color:var(--ink)}
+.opts.imgs{grid-template-columns:1fr 1fr}
+.opts.imgs .opt{display:flex;align-items:center;justify-content:center;min-height:96px;padding:10px 6px;background:#fff}
+.opts.imgs .opt.right{background:var(--ok-bg);border:3px solid var(--ok);color:inherit}.opts.imgs .opt.wrong{background:var(--bad-bg);border:3px solid var(--bad);color:inherit}.opts.imgs .opt.dim{opacity:.45}
+.fb .st{margin:8px 0 2px;background:#fff;border-radius:8px;padding:6px}
+.fb .alt{display:block;font-size:13.5px;color:var(--grey);margin-top:2px}
+.opts:not(.imgs) .opt{hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
+@media (max-width:360px){.opts:not(.imgs) .opt{font-size:12.5px;padding:12px 5px}}
+.hidden{display:none!important}
+
+/* --- цепочки --- */
+.wrap{max-width:760px}
+.cid{font-size:12px;font-weight:700;color:var(--pu);background:var(--lv);padding:3px 8px;border-radius:20px}
+.chain{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 2px;padding:12px 6px;background:var(--bg);border-radius:14px;margin:4px 0 6px}
+.chain.br{margin-top:0;padding-top:4px;border-top:1px dashed var(--ln);border-radius:0 0 14px 14px}
+.chain.has-br{border-radius:14px 14px 0 0;margin-bottom:0}
+.nd{display:flex;align-items:center;justify-content:center;color:var(--ink)}
+.nd.t{font-size:13px;font-weight:600;max-width:110px;text-align:center;line-height:1.25}
+.nd.f{font-size:15px;font-weight:600}
+.nd.m .mol{max-height:110px;width:auto}
+.nd.x{min-width:40px;height:36px;border:1.5px dashed var(--pu);border-radius:10px;color:var(--pu);font-weight:700;font-size:15px;background:#fff;padding:0 6px}
+.nd.x.cur{background:var(--lv);border-style:solid;box-shadow:0 0 0 3px rgba(129,83,236,.2)}
+.nd.x.done{border:1.5px solid var(--ok);background:#fff;padding:2px 4px;height:auto}
+.nd.x.done .mol{max-height:100px}
+.nd sub{font-size:.7em}
+.ar{display:inline-flex;flex-direction:column;align-items:center;font-size:10.5px;font-weight:600;color:var(--grey);line-height:1.15;padding:0 2px;max-width:96px;text-align:center}
+.ar .ln{font-size:20px;color:var(--ink);line-height:1;margin:-1px 0}
+.ar .tp,.ar .bt{min-height:12px}
+.qq{text-align:center;color:var(--grey);font-size:15px;margin:10px 0 12px}.qq b{color:var(--pu)}
+.copts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.copt{position:relative;border:1.5px solid var(--ln);border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:center;padding:14px 6px 8px;min-height:96px;cursor:pointer;color:var(--ink);font:inherit}
+.copt:hover{border-color:var(--pu)}
+.copt .n{position:absolute;left:7px;top:6px;font-size:11px;font-weight:700;color:var(--pu);background:var(--lv);border-radius:6px;padding:1px 6px}
+.copt .mol{max-width:100%;height:auto;max-height:150px}
+.copt.right{border:2px solid var(--ok);background:var(--ok-bg)}
+.copt.wrong{border:2px solid var(--bad);background:var(--bad-bg);cursor:default}
+.copt.off{opacity:.45;cursor:default}
+.hint{text-align:left;margin-top:12px;background:#fff7e6;border:1.5px solid #f3c969;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.45}
+.okm{margin-top:12px;background:var(--ok-bg);color:var(--ok);font-weight:700;border-radius:12px;padding:10px 12px;font-size:14.5px}
+.rxs{background:var(--bg);border-radius:14px;padding:6px 10px 10px;margin-top:10px}
+.rxs h4{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--pu);margin:10px 2px 4px}
+.eq{display:flex;align-items:center;flex-wrap:wrap;gap:3px 4px;font-size:14px;font-weight:600;padding:4px 0;border-bottom:1px solid #ece8f8}
+.eq:last-child{border-bottom:0}
+.eq .mol{max-height:90px;width:auto}
+.eq .k{font-size:15px}
+.eq .ea{display:inline-flex;flex-direction:column;align-items:center;font-size:10.5px;color:var(--grey);line-height:1.1;padding:0 2px}
+.eq .ea .ln{font-size:20px;color:var(--ink);line-height:1}
+.eq sub{font-size:.72em}.eq sup{font-size:.7em}
+.eq .hl .mol{background:#fff;border-radius:6px;box-shadow:0 0 0 1.5px var(--ok)}
+.startinfo{line-height:1.55;margin:14px 0 0}
+.startinfo b{color:var(--pu)}
+.clist{display:grid;grid-template-columns:1fr;gap:8px;margin-top:14px}
+.clist .lv-btn{padding:10px 10px;gap:9px;border-radius:12px;min-width:0}
+.clist .lv-btn .dot{width:32px;height:32px;border-radius:9px;font-size:14px}
+.clist .lv-btn b{font-size:14.5px}.clist .lv-btn small{font-size:11.5px;margin-top:1px}
+.clist .lv-btn .lv-best{margin-left:auto;font-size:12px;padding:4px 8px}
+.lv-best.loc{background:#e3f6ee;color:#1f9d6b;border-radius:8px;font-weight:700}
+@media (min-width:600px){.clist{grid-template-columns:1fr 1fr}}
+@media (max-width:420px){.copt{min-height:84px;padding:14px 3px 6px}.nd.t{max-width:86px;font-size:12px}.ar{max-width:78px;font-size:10px}.eq{font-size:13px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">← Все тренажёры</a>
+  <div class="head"><h1>Кислородсодержащие</h1><span>цепочки, задание 32</span></div>
+  <div class="line"></div>
+
+  <section id="start" class="card">
+    <span class="pill">Найди X по шагам</span>
+    <div class="startinfo">Выбери любую цепочку и определи по очереди все вещества <b>X</b>.</div>
+    <button class="btn ghost" id="rnd" type="button" style="margin-top:16px">🎲 Случайная цепочка</button>
+    <div class="clist" id="clist"></div>
+  </section>
+
+  <section id="quiz" class="card hidden">
+    <div class="top"><span id="num"></span><span class="cid" id="cid"></span></div>
+    <div class="bar"><i id="bar"></i></div>
+    <div id="chainbox"></div>
+    <div class="qq" id="qq"></div>
+    <div class="copts" id="opts"></div>
+    <div id="fbx"></div>
+    <div class="row" style="justify-content:center"><button class="btn hidden" id="next">Дальше</button></div>
+  </section>
+
+  <section id="result" class="card hidden">
+    <span class="pill">Результат</span>
+    <div style="margin-top:16px"><div class="res-name" id="rName"></div><div class="res-meta" id="rMeta"></div></div>
+    <div class="score"><div class="big" id="rScore"></div><div><div class="verdict" id="rVerdict"></div><div class="pct" id="rPct"></div></div></div>
+    <div class="grid" id="rGrid"></div>
+    <div class="mist" id="rMist"></div>
+    <div class="row"><button class="btn" id="nextCh">Следующая цепочка</button><button class="btn ghost" id="againLvl">Ещё раз</button><button class="btn ghost" id="toLevels">Все цепочки</button></div>
+  </section>
+</div>
+<script>
+/* ===== рисование структурных формул ===== */
+const MOL=(function(){
+const FS=15,SFS=11,FONT='Montserrat,Arial,sans-serif';
+let cx2d=null;
+function tw(t,sz){if(!cx2d)cx2d=document.createElement('canvas').getContext('2d');cx2d.font='600 '+sz+'px '+FONT;return cx2d.measureText(t).width;}
+// разбор подписи: CH3, NH3Cl, O[NH3CH3], COO~ (~ = заряд минус), ^+ ^−
+function parse(s){
+  const out=[];let i=0;
+  while(i<s.length){
+    const c=s[i];
+    if(c==='~'){out.push({t:'−',k:'sup'});i++;continue;}
+    if(c==='^'){out.push({t:s[i+1]==='-'?'−':s[i+1],k:'sup'});i+=2;continue;}
+    if(/[0-9]/.test(c)){let j=i;while(j<s.length&&/[0-9]/.test(s[j]))j++;const prev=out[out.length-1];
+      out.push({t:s.slice(i,j),k:(prev&&prev.k!=='op')?'sub':'n'});i=j;continue;}
+    if(/[A-Z]/.test(c)){let j=i+1;while(j<s.length&&/[a-z]/.test(s[j]))j++;out.push({t:s.slice(i,j),k:'n',atom:true});i=j;continue;}
+    if(c==='['||c==='('){out.push({t:c,k:'op'});i++;continue;}
+    out.push({t:c,k:'n'});i++;
+  }
+  return out;
+}
+function measure(s){
+  const p=parse(s);let x=0;const atoms=[];
+  for(const q of p){const sz=q.k==='n'||q.k==='op'||q.atom?FS:SFS;q.w=tw(q.t,sz);q.x=x;x+=q.w+(q.k==='sub'||q.k==='sup'?0.5:0);if(q.atom)atoms.push({x:q.x,w:q.w});}
+  return {p,w:x,atoms};
+}
+// холст: собираем примитивы и рамку
+function Canvas(){this.el=[];this.x0=1e9;this.y0=1e9;this.x1=-1e9;this.y1=-1e9;}
+Canvas.prototype.box=function(a,b,c,d){this.x0=Math.min(this.x0,a);this.y0=Math.min(this.y0,b);this.x1=Math.max(this.x1,c);this.y1=Math.max(this.y1,d);};
+Canvas.prototype.line=function(a,b,c,d){this.el.push('<line x1="'+a.toFixed(1)+'" y1="'+b.toFixed(1)+'" x2="'+c.toFixed(1)+'" y2="'+d.toFixed(1)+'"/>');this.box(Math.min(a,c),Math.min(b,d),Math.max(a,c),Math.max(b,d));};
+Canvas.prototype.raw=function(s,a,b,c,d){this.el.push(s);this.box(a,b,c,d);};
+// линии связи: n = 1,2,3
+Canvas.prototype.bond=function(a,b,c,d,n){
+  if(n===1){this.line(a,b,c,d);return;}
+  const L=Math.hypot(c-a,d-b)||1,nx=-(d-b)/L,ny=(c-a)/L,o=n===2?1.7:2.6;
+  if(n===2){this.line(a+nx*o,b+ny*o,c+nx*o,d+ny*o);this.line(a-nx*o,b-ny*o,c-nx*o,d-ny*o);}
+  else{this.line(a,b,c,d);this.line(a+nx*o,b+ny*o,c+nx*o,d+ny*o);this.line(a-nx*o,b-ny*o,c-nx*o,d-ny*o);}
+};
+// подпись: атом с индексом ai (или 'last') ставится центром в (ax,cy)
+Canvas.prototype.label=function(s,ax,cy,ai){
+  const m=measure(s);if(!m.p.length)return m;
+  let a=ai==='last'?m.atoms[m.atoms.length-1]:m.atoms[ai||0];if(!a)a={x:0,w:m.w};
+  const x0=ax-(a.x+a.w/2),base=cy+5.2;
+  let h='<text font-family="'+FONT+'" font-weight="600" font-size="'+FS+'" fill="currentColor" stroke="none">';
+  for(const q of m.p){const y=q.k==='sub'?base+4:q.k==='sup'?base-6:base;const sz=q.k==='sub'||q.k==='sup'?SFS:FS;
+    h+='<tspan x="'+(x0+q.x).toFixed(1)+'" y="'+y.toFixed(1)+'"'+(sz!==FS?' font-size="'+sz+'"':'')+'>'+q.t.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</tspan>';}
+  h+='</text>';
+  this.raw(h,x0,cy-8,x0+m.w,cy+(m.p.some(q=>q.k==='sub')?10:8));
+  m.x0=x0;return m;
+};
+const BL=13; // длина связи между группами
+// ---- линейная цепь: "CH3-CH{OH|CH3}-COOH"
+function tokens(spec){
+  const t=[],b=[];let cur='',depth=0;
+  for(const c of spec){
+    if(c==='{')depth++;if(c==='}')depth--;
+    if(depth===0&&(c==='-'||c==='='||c==='#')&&cur!==''){t.push(cur);b.push(c==='-'?1:c==='='?2:3);cur='';continue;}
+    cur+=c;
+  }
+  if(cur!=='')t.push(cur);
+  return {t:t.map(s=>{const m=s.match(/^([^{]*)(?:\{([^|}]*)(?:\|([^}]*))?\})?$/);return {lab:m[1],up:m[2]||'',dn:m[3]||''};}),b};
+}
+// возвращает центры первого атома каждой группы и последнего атома цепи
+function chain(cv,spec,x,cy,opt){
+  opt=opt||{};const T=tokens(spec);const n=T.t.length;const att=[];let lastAtom=null;
+  for(let i=0;i<n;i++){
+    const g=T.t[i];let lab=g.lab,m;
+    const end=n>1&&i===n-1,start=n>1&&i===0;
+    let d=null;
+    if(end||opt.diag){const r=lab.match(/^CO(O.*)$/)||(lab==='CHO'?[0,'H']:null);if(r)d={dn:r[1]};}
+    if(start&&!d){const r=lab.match(/^(.*O)OC$/)||(lab==='OHC'?[0,'H']:null);if(r)d={dn:r[1],left:true};}
+    if(d){
+      const cw=tw('C',FS);const ccx=x+(d.left?16+tw(d.dn,FS)-cw/2:cw/2);
+      cv.label('C',ccx,cy,0);att.push({x:ccx,y:cy});
+      const s=d.left?-1:1;
+      cv.bond(ccx+s*4.5,cy-6.5,ccx+s*10.5,cy-15,2);cv.label('O',ccx+s*14.5,cy-21,0);
+      cv.line(ccx+s*4.5,cy+6.5,ccx+s*10.5,cy+15);
+      const md=cv.label(d.dn,ccx+s*14.5,cy+21,d.left?'last':0);
+      lastAtom={x:ccx,y:cy};x=d.left?ccx+cw/2:Math.max(ccx+cw/2,md.x0+md.w);
+      if(d.left)x=ccx+cw/2;
+    }else{
+      m=measure(lab);const a0=m.atoms[0]||{x:0,w:m.w};const ax=x+a0.x+a0.w/2;
+      cv.label(lab,ax,cy,0);att.push({x:ax,y:cy});
+      const al=m.atoms[m.atoms.length-1]||a0;lastAtom={x:x+al.x+al.w/2,y:cy};
+      for(const [br,s] of [[g.up,-1],[g.dn,1]]){if(!br)continue;
+        const dbl=br[0]==='=';const bl=dbl?br.slice(1):br;
+        cv.bond(ax,cy+s*8.5,ax,cy+s*19,dbl?2:1);cv.label(bl,ax,cy+s*27,0);}
+      x+=m.w;
+    }
+    if(i<n-1){
+      const g2=T.t[i+1];let ex=0;
+      for(const [b1,b2] of [[g.up,g2.up],[g.dn,g2.dn]]){if(!b1||!b2)continue;
+        const L1=measure(b1.replace(/^=/,'')),L2=measure(b2.replace(/^=/,''));const f1=L1.atoms[0]||{x:0,w:0},f2=L2.atoms[0]||{x:0,w:0};
+        const m2=measure(g2.lab);const a2=m2.atoms[0]||{x:0,w:0};
+        const act=(x-att[att.length-1].x)+BL+a2.x+a2.w/2;ex=Math.max(ex,(L1.w-(f1.x+f1.w/2))+(f2.x+f2.w/2)+5-act);}
+      cv.bond(x+2,cy,x+BL+ex-2,cy,T.b[i]);x+=BL+ex;}
+  }
+  return {att,last:lastAtom,right:x};
+}
+// ---- циклы: "R6b:2=CH3;5=O2N", "R6e23:1=CH3", "R5@1=O", "R6:2a=CH3;2b=OH"
+function ring(cv,spec){
+  const m=spec.match(/^R(\d)([a-z0-9@=O]*?)(?::(.*))?$/);
+  const n=+m[1];let flags=m[2]||'';const subs=m[3]?m[3].split(';'):[];
+  const R=n===6?20:n===5?19:n===4?15:15;
+  const st=n===6?-90:n===5?-90:n===4?-135:-90,stp=360/n;
+  const V=[];for(let k=0;k<n;k++){const a=(st+stp*k)*Math.PI/180;V.push({x:R*Math.cos(a),y:R*Math.sin(a)});}
+  const het={};flags=flags.replace(/@(\d)=([A-Z][a-z]?)/g,(q,k,l)=>{het[+k]=l;return '';});
+  const arom=flags.includes('b');const dbl=[];flags.replace(/e(\d)(\d)/g,(q,a,b)=>{dbl.push([+a,+b]);return '';});
+  for(let k=0;k<n;k++){const A=V[k],B=V[(k+1)%n];const a=het[k+1]?.3:0,b=het[(k+1)%n+1]?.7:1;
+    cv.line(A.x+(B.x-A.x)*a,A.y+(B.y-A.y)*a,A.x+(B.x-A.x)*b,A.y+(B.y-A.y)*b);}
+  for(const k in het)cv.label(het[k],V[k-1].x,V[k-1].y,0);
+  if(arom){const r=R*.58;cv.raw('<circle cx="0" cy="0" r="'+r.toFixed(1)+'" fill="none"/>',-r,-r,r,r);}
+  for(const [a,b] of dbl){const A=V[a-1],B=V[b-1],f=.76;
+    cv.line((A.x+(B.x-A.x)*.15)*f,(A.y+(B.y-A.y)*.15)*f,(A.x+(B.x-A.x)*.85)*f,(A.y+(B.y-A.y)*.85)*f);}
+  for(const sb of subs){
+    const mm=sb.match(/^(\d)([ab]?)=(.*)$/);if(!mm)continue;
+    const v=V[+mm[1]-1];let s=mm[3];let ang=Math.atan2(v.y,v.x);if(mm[2]==='a')ang-=0.95;if(mm[2]==='b')ang+=0.55;
+    const d={x:Math.cos(ang),y:Math.sin(ang)};
+    let bo=1;if(s[0]==='='){bo=2;s=s.slice(1);}
+    let ak=null;const am=s.match(/^@(\d+):(.*)$/);if(am){ak=+am[1];s=am[2];}
+    const L=n===6?12:11;const e={x:v.x+d.x*L,y:v.y+d.y*L};
+    cv.bond(v.x,v.y,e.x,e.y,bo);
+    const diag=s.endsWith('*');if(diag)s=s.slice(0,-1);
+    // пробный рендер цепи, чтобы узнать положение атома присоединения
+    const tmp=new Canvas();const r=chain(tmp,s,0,0,{diag});
+    const left=d.x<-0.35,vert=Math.abs(d.x)<=0.35;
+    let ax,ay,ref;
+    if(left){ref=ak!=null?r.att[ak]:r.last;const mm2=measure(s.split(/[-=#]/).pop().replace(/\{.*$/,''));const la=mm2.atoms[mm2.atoms.length-1]||{w:9};ax=e.x-2-la.w/2;ay=e.y+d.y*4;}
+    else if(vert){ref=r.att[ak||0];ax=e.x;ay=e.y+(d.y<0?-8.5:8.5);}
+    else{ref=r.att[ak||0];const f=measure(s.replace(/[-=#{].*$/,''));const fa=f.atoms[0]||{w:9};ax=e.x+2+fa.w/2;ay=e.y+d.y*4;}
+    chain(cv,s,ax-ref.x,ay-ref.y,{diag});
+  }
+}
+function bicy(cv){
+  const R=17;for(const c of [0,2*R*Math.cos(Math.PI/6)*0+R*2+10]){const V=[];for(let k=0;k<6;k++){const a=(60*k)*Math.PI/180;V.push({x:c+R*Math.cos(a),y:R*Math.sin(a)});}
+    for(let k=0;k<6;k++)cv.line(V[k].x,V[k].y,V[(k+1)%6].x,V[(k+1)%6].y);}
+  cv.line(R,0,R+10,0);
+}
+function draw(spec){
+  const cv=new Canvas();
+  let m;
+  if(spec==='BICY')bicy(cv);
+  else if(spec[0]==='R'&&/^R\d/.test(spec))ring(cv,spec);
+  else if((m=spec.match(/^\[(.*)\](\d)([A-Z][a-z]?)$/))){
+    const r=chain(cv,m[1],12,0);const y0=cv.y0-2,y1=cv.y1+2,h=y1-y0;
+    const xl=cv.x0-3,xr=cv.x1+3;
+    cv.raw('<path d="M'+(xl+4)+' '+y0+' Q'+(xl-3)+' '+((y0+y1)/2)+' '+(xl+4)+' '+y1+'" fill="none"/>',xl-3,y0,xl+4,y1);
+    cv.raw('<path d="M'+(xr-4)+' '+y0+' Q'+(xr+3)+' '+((y0+y1)/2)+' '+(xr-4)+' '+y1+'" fill="none"/>',xr-4,y0,xr+3,y1);
+    cv.label(m[2],xr+3+tw(m[2],SFS)/2,y1-8,0);
+    const lm=measure(m[3]);cv.label(m[3],xr+6+tw(m[2],SFS)+lm.atoms[0].w/2,(y0+y1)/2,0);
+  }
+  else chain(cv,spec,0,0);
+  return cv;
+}
+const cache={};
+function svg(spec,k){
+  k=k||1;const key=spec;let cv=cache[key];if(!cv){cv=draw(spec);cache[key]=cv;}
+  const p=3,x=cv.x0-p,y=cv.y0-p,w=cv.x1-cv.x0+2*p,h=cv.y1-cv.y0+2*p;
+  return '<svg class="mol" viewBox="'+x.toFixed(1)+' '+y.toFixed(1)+' '+w.toFixed(1)+' '+h.toFixed(1)+'" width="'+(w*k).toFixed(0)+'" height="'+(h*k).toFixed(0)+'" style="max-width:100%;height:auto"><g stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="currentColor">'+cv.el.join('')+'</g></svg>';
+}
+function reset(){for(const k in cache)delete cache[k];}
+return {svg,reset,parse};
+})();
+/* формула текстом: C6H12O6, KMnO4, [Ag(NH3)2]OH, Hg^2+ */
+function fml(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/\^([0-9]*[+\-−])/g,(m,a)=>'<sup>'+a.replace('-','−')+'</sup>')
+    .replace(/([A-Za-z\)\]])(\d+)/g,'$1<sub>$2</sub>');
+}
+
+</script>
+<script>
+const M={"(дихлорметил)бензол": "R6b:2=CHCl2", "1,1-дихлорэтан": "CH3-CH{Cl}-Cl", "1,2-дибром-1-фенилэтан": "R6b:2=CH{|Br}-CH2{|Br}", "1,2-дибром-2-метилпропан": "CH3-C{Br|CH3}-CH2{|Br}", "1,2-дибромэтан": "CH2{|Br}-CH2{|Br}", "1,2-дихлор-1-фенилэтан": "R6b:2=CH{|Cl}-CH2{|Cl}", "1,2-дихлорбутан": "CH3-CH2-CH{|Cl}-CH2{|Cl}", "1,2-дихлорпропан": "CH3-CH{|Cl}-CH2{|Cl}", "1,2-дихлорциклогексан": "R6:2=Cl;3=Cl", "1,2-дихлорэтан": "CH2{|Cl}-CH2{|Cl}", "1,4-диаминобутан": "CH2{|NH2}-CH2-CH2-CH2{|NH2}", "1,4-дифенолят натрия": "R6b:1=ONa;4=ONa", "1,4-дихлорбензол": "R6b:1=Cl;4=Cl", "1,4-дихлорбутан": "CH2{|Cl}-CH2-CH2-CH2{|Cl}", "1,4-дихлорбутен-2": "CH2{|Cl}-CH=CH-CH2{|Cl}", "1-бром-1-фенилэтан": "R6b:2=CH{|Br}-CH3", "1-фенилэтандиол-1,2": "R6b:2=CH{|OH}-CH2{|OH}", "1-фенилэтанол": "R6b:2=CH{|OH}-CH3", "1-хлорбутан": "CH3-CH2-CH2-CH2-Cl", "1-хлоргексан": "CH3-CH2-CH2-CH2-CH2-CH2-Cl", "2,3-дихлорбутан": "CH3-CH{|Cl}-CH{|Cl}-CH3", "2-бром-2-метилпропан": "CH3-C{Br|CH3}-CH3", "2-бромбутан": "CH3-CH{Br}-CH2-CH3", "2-бромпропан": "CH3-CH{Br}-CH3", "2-метилпропандиол-1,2": "CH3-C{OH|CH3}-CH2{|OH}", "2-фенилэтанол": "R6b:2=CH2-CH2-OH", "2-хлорпропановая кислота": "CH3-CH{Cl}-COOH", "2-хлортолуол": "R6b:2=CH3;3=Cl", "2-хлорфенолят натрия": "R6b:2=ONa;3=Cl", "4-бромстирол": "R6b:2=CH=CH2;5=Br", "4-изопропилбензоат натрия": "R6b:1=@1:CH3-CH-CH3;4=COONa", "4-изопропилбензойная кислота": "R6b:1=@1:CH3-CH-CH3;4=COOH", "4-изопропилфенолят натрия": "R6b:1=@1:CH3-CH-CH3;4=ONa", "4-метилбензойная кислота": "R6b:1=CH3;4=COOH", "4-хлортолуол": "R6b:2=CH3;5=Cl", "4-хлорфенол": "R6b:1=Cl;4=OH", "4-хлорфенолят натрия": "R6b:1=Cl;4=ONa", "адипиновая кислота": "HOOC-CH2-CH2-CH2-CH2-COOH", "ацетальдегид": "CH3-CHO", "ацетат аммония": "CH3-COONH4", "ацетат бария": "[CH3-COO~]2Ba", "ацетат калия": "CH3-COOK", "ацетат кальция": "[CH3-COO~]2Ca", "ацетат натрия": "CH3-COONa", "ацетилен": "HC#CH", "ацетиленид серебра": "AgC#CAg", "ацетиленид серебра (моно)": "HC#CAg", "ацетилхлорид": "CH3-C{=O}-Cl", "ацетон": "CH3-C{=O}-CH3", "бензальдегид": "R6b:2=CHO*", "бензилат натрия": "R6b:2=CH2-ONa", "бензиловый спирт": "R6b:2=CH2-OH", "бензилхлорид": "R6b:2=CH2-Cl", "бензоат калия": "R6b:2=COOK", "бензоат натрия": "R6b:2=COONa", "бензойная кислота": "R6b:2=COOH", "бензол": "R6b", "бициклогексил": "BICY", "бутадиен-1,3": "CH2=CH-CH=CH2", "бутан": "CH3-CH2-CH2-CH3", "бутандиаль": "OHC-CH2-CH2-CHO", "бутандиовая кислота": "HOOC-CH2-CH2-COOH", "бутандиол-1,2": "CH3-CH2-CH{|OH}-CH2{|OH}", "бутандиол-1,4": "CH2{|OH}-CH2-CH2-CH2{|OH}", "бутандиол-2,3": "CH3-CH{|OH}-CH{|OH}-CH3", "бутановая кислота": "CH3-CH2-CH2-COOH", "бутанол-1": "CH3-CH2-CH2-CH2-OH", "бутен-1": "CH2=CH-CH2-CH3", "бутен-2": "CH3-CH=CH-CH3", "бутин-1": "HC#C-CH2-CH3", "винилбромид": "CH2=CH-Br", "винилхлорид": "CH2=CH-Cl", "гексан": "CH3-CH2-CH2-CH2-CH2-CH3", "гексен-1": "CH2=CH-CH2-CH2-CH2-CH3", "гидроксиацетат натрия": "CH2{OH}-COONa", "гидрохинон": "R6b:1=OH;4=OH", "глутаровая кислота": "HOOC-CH2-CH2-CH2-COOH", "диметилсукцинат": "CH3-O-C{=O}-CH2-CH2-C{=O}-O-CH3", "дихлоруксусная кислота": "CHCl2-COOH", "диэтиловый эфир": "CH3-CH2-O-CH2-CH3", "диэтилсукцинат": "CH3-CH2-O-C{=O}-CH2-CH2-C{=O}-O-CH2-CH3", "диэтилтерефталат": "R6b:1=C{=O}-O-CH2-CH3;4=C{|=O}-O-CH2-CH3", "изобутан": "CH3-CH{|CH3}-CH3", "кумол": "R6b:1=@1:CH3-CH-CH3", "метан": "CH4", "метанол": "CH3-OH", "метилбутаноат": "CH3-CH2-CH2-C{=O}-O-CH3", "метилпропен": "CH3-C{|CH3}=CH2", "метилциклогексан": "R6:1=CH3", "метилциклопентан": "R5:1=CH3", "монометилсукцинат": "HOOC-CH2-CH2-C{=O}-O-CH3", "муравьиная кислота": "H-COOH", "нитробензол": "R6b:2=NO2", "о-ксилол": "R6b:1=CH3;2=CH3", "п-ксилол": "R6b:1=CH3;4=CH3", "пентанон-3": "CH3-CH2-C{=O}-CH2-CH3", "пропан": "CH3-CH2-CH3", "пропаналь": "CH3-CH2-CHO", "пропандиовая кислота": "HOOC-CH2-COOH", "пропандиол-1,2": "CH3-CH{|OH}-CH2{|OH}", "пропановая кислота": "CH3-CH2-COOH", "пропанол-1": "CH3-CH2-CH2-OH", "пропанол-2": "CH3-CH{OH}-CH3", "пропен": "CH3-CH=CH2", "пропин": "CH3-C#CH", "пропинид серебра": "CH3-C#CAg", "пропионат бария": "[CH3-CH2-COO~]2Ba", "пропионат кальция": "[CH3-CH2-COO~]2Ca", "стирол": "R6b:2=CH=CH2", "сукцинат аммония": "H4NOOC-CH2-CH2-COONH4", "сукцинат натрия": "NaOOC-CH2-CH2-COONa", "терефталат натрия": "R6b:1=COONa;4=COONa", "терефталевая кислота": "R6b:1=COOH;4=COOH", "тетрагидрофуран": "R5@1=O", "толуол": "R6b:2=CH3", "уксусная кислота": "CH3-COOH", "фенилацетилен": "R6b:2=C#CH", "фенилацетиленид серебра": "R6b:2=C#CAg", "фенилформиат": "R6b:2=O-CHO", "фенол": "R6b:2=OH", "фенолят натрия": "R6b:2=ONa", "формиат калия": "H-COOK", "формиат кальция": "[H-COO~]2Ca", "фталевая кислота": "R6b:1=COOH;2=COOH", "хлорацетат натрия": "CH2{Cl}-COONa", "хлорбензол": "R6b:2=Cl", "хлоруксусная кислота": "CH2{Cl}-COOH", "хлорциклогексан": "R6:2=Cl", "хлорэтан": "CH3-CH2-Cl", "циклобутан": "R4", "циклогексан": "R6", "циклогександиол-1,2": "R6:2=OH;3=OH", "циклогексанкарбальдегид": "R6:2=CHO*", "циклогексанкарбоксилат калия": "R6:2=COOK*", "циклогексанкарбоновая кислота": "R6:2=COOH*", "циклогексанол": "R6:2=OH", "циклогексанолят калия": "R6:2=OK", "циклогексанон": "R6:2==O", "циклогексен": "R6e23", "циклогексилацетат": "R6:2=O-C{=O}-CH3", "циклогексилформиат": "R6:2=O-CHO", "этан": "CH3-CH3", "этанол": "CH3-CH2-OH", "этилбензол": "R6b:2=CH2-CH3", "этилен": "CH2=CH2", "этиленгликоль": "CH2{|OH}-CH2{|OH}"};
+const CH=[{"id": "26-2", "rows": [["m:диэтилтерефталат", "<", "X2", "<", "X1", "<", "t:1,4-дихлорбензол", ">", "X3", ">", "m:гидрохинон"]], "xs": [["X1", "п-ксилол", ["о-ксилол", "толуол", "4-хлортолуол"]], ["X2", "терефталевая кислота", ["фталевая кислота", "4-метилбензойная кислота", "бензойная кислота"]], ["X3", "1,4-дифенолят натрия", ["гидрохинон", "4-хлорфенолят натрия", "4-хлорфенол"]]], "eq": ["{1,4-дихлорбензол} + 4NaOH -[t°]-> {1,4-дифенолят натрия} + 2NaCl + 2H2O", "{1,4-дифенолят натрия} + 2HCl -> {гидрохинон} + 2NaCl", "{1,4-дихлорбензол} + 2CH3Cl + 4Na -[t°]-> {п-ксилол} + 4NaCl", "5{п-ксилол} + 12KMnO4 + 18H2SO4 -[t°]-> 5{терефталевая кислота} + 12MnSO4 + 6K2SO4 + 28H2O", "{терефталевая кислота} + 2{этанол} -[H^+, t°]-> {диэтилтерефталат} + 2H2O"]}, {"id": "26-4", "rows": [["m:фенилацетиленид серебра", "<", "X2", "<", "X1", "<Br2 (р-р)", "t:стирол", ">", "X3", ">", "m:1,2-дихлор-1-фенилэтан"]], "xs": [["X1", "1,2-дибром-1-фенилэтан", ["1-бром-1-фенилэтан", "4-бромстирол", "фенилацетилен"]], ["X2", "фенилацетилен", ["стирол", "этилбензол", "толуол"]], ["X3", "1-фенилэтандиол-1,2", ["1-фенилэтанол", "2-фенилэтанол", "бензойная кислота"]]], "eq": ["{стирол} + Br2 -[водн. р-р]-> {1,2-дибром-1-фенилэтан}", "{1,2-дибром-1-фенилэтан} + 2KOH -[спирт. р-р, t°]-> {фенилацетилен} + 2KBr + 2H2O", "{фенилацетилен} + [Ag(NH3)2]OH -> {фенилацетиленид серебра} + 2NH3 + H2O", "3{стирол} + 2KMnO4 + 4H2O -> 3{1-фенилэтандиол-1,2} + 2MnO2 + 2KOH", "{1-фенилэтандиол-1,2} + 2HCl -> {1,2-дихлор-1-фенилэтан} + 2H2O"]}, {"id": "26-5", "rows": [["X2", "<NH3 (изб.)", "X1", "<KMnO4|H2SO4, t°", "m:бутандиаль", ">H2, Pt", "X3", ">", "X4", ">Zn, t°", "f:C4H8"]], "xs": [["X1", "бутандиовая кислота", ["бутандиол-1,4", "пропандиовая кислота", "бутановая кислота"]], ["X2", "сукцинат аммония", ["сукцинат натрия", "ацетат аммония", "1,4-диаминобутан"]], ["X3", "бутандиол-1,4", ["бутандиол-2,3", "бутанол-1", "бутандиовая кислота"]], ["X4", "1,4-дихлорбутан", ["1,2-дихлорбутан", "2,3-дихлорбутан", "1-хлорбутан"]]], "eq": ["5{бутандиаль} + 4KMnO4 + 6H2SO4 -> 5{бутандиовая кислота} + 4MnSO4 + 2K2SO4 + 6H2O", "{бутандиовая кислота} + 2NH3 -> {сукцинат аммония}", "{бутандиаль} + 2H2 -[Pt, t°]-> {бутандиол-1,4}", "{бутандиол-1,4} + 2HCl -> {1,4-дихлорбутан} + 2H2O", "{1,4-дихлорбутан} + Zn -[t°]-> {циклобутан} + ZnCl2"]}, {"id": "26-6", "rows": [["t:бензол", "<", "X1", ">Cl2, hν", "X2", ">", "t:циклогексанол", ">", "X3", ">", "t:гександиовая кислота"]], "xs": [["X1", "циклогексан", ["гексан", "циклогексен", "метилциклопентан"]], ["X2", "хлорциклогексан", ["хлорбензол", "1,2-дихлорциклогексан", "1-хлоргексан"]], ["X3", "циклогексен", ["циклогексанон", "циклогексан", "гексен-1"]]], "eq": ["{циклогексан} -[Pt, t°]-> {бензол} + 3H2", "{циклогексан} + Cl2 -[hν]-> {хлорциклогексан} + HCl", "{хлорциклогексан} + NaOH -[водн. р-р, t°]-> {циклогексанол} + NaCl", "{циклогексанол} -[H2SO4, > 140°]-> {циклогексен} + H2O", "5{циклогексен} + 8KMnO4 + 12H2SO4 -[t°]-> 5{адипиновая кислота} + 8MnSO4 + 4K2SO4 + 12H2O"]}, {"id": "26-8", "rows": [["X1", ">KOH|спирт. р-р, t°", "X2", ">H2O|Hg²⁺", "X3", ">", "t:ацетат аммония", ">Ba(OH)2|t°", "X4", ">t°", "t:ацетон"]], "xs": [["X1", "1,2-дихлорэтан", ["хлорэтан", "1,2-дихлорпропан", "этиленгликоль"]], ["X2", "ацетилен", ["этилен", "пропин", "винилхлорид"]], ["X3", "ацетальдегид", ["этанол", "ацетон", "уксусная кислота"]], ["X4", "ацетат бария", ["уксусная кислота", "пропионат бария", "ацетат натрия"]]], "eq": ["{1,2-дихлорэтан} + 2KOH -[спирт. р-р, t°]-> {ацетилен} + 2KCl + 2H2O", "{ацетилен} + H2O -[Hg^2+, H^+]-> {ацетальдегид}", "{ацетальдегид} + 2[Ag(NH3)2]OH -[t°]-> {ацетат аммония} + 2Ag↓ + 3NH3 + H2O", "2{ацетат аммония} + Ba(OH)2 -[t°]-> {ацетат бария} + 2NH3 + 2H2O", "{ацетат бария} -[t°]-> {ацетон} + BaCO3"]}, {"id": "26-10", "rows": [["X1", ">Cl2, hν", "X2", ">", "f:C6H5CH2OH", ">", "X3", ">NaHCO3", "X4", ">NaOH, t°", "X5"]], "xs": [["X1", "толуол", ["бензол", "этилбензол", "метилциклогексан"]], ["X2", "бензилхлорид", ["2-хлортолуол", "4-хлортолуол", "(дихлорметил)бензол"]], ["X3", "бензойная кислота", ["бензальдегид", "фенол", "бензоат натрия"]], ["X4", "бензоат натрия", ["фенолят натрия", "бензилат натрия", "бензойная кислота"]], ["X5", "бензол", ["толуол", "фенол", "циклогексан"]]], "eq": ["{толуол} + Cl2 -[hν]-> {бензилхлорид} + HCl", "{бензилхлорид} + KOH -[водн. р-р]-> {бензиловый спирт} + KCl", "5{бензиловый спирт} + 4KMnO4 + 6H2SO4 -[t°]-> 5{бензойная кислота} + 4MnSO4 + 2K2SO4 + 11H2O", "{бензойная кислота} + NaHCO3 -> {бензоат натрия} + CO2 + H2O", "{бензоат натрия} + NaOH -[t°]-> {бензол} + Na2CO3"]}, {"id": "26-11", "rows": [["f:C7H8", ">", "X1", ">NaOH|H2O", "t:бензиловый спирт", ">", "X2", ">NaHCO3", "X3", ">", "t:бензол"]], "xs": [["X1", "бензилхлорид", ["2-хлортолуол", "4-хлортолуол", "хлорбензол"]], ["X2", "бензойная кислота", ["бензальдегид", "фенол", "толуол"]], ["X3", "бензоат натрия", ["фенолят натрия", "бензилат натрия", "бензойная кислота"]]], "eq": ["{толуол} + Cl2 -[hν]-> {бензилхлорид} + HCl", "{бензилхлорид} + NaOH -[водн. р-р]-> {бензиловый спирт} + NaCl", "5{бензиловый спирт} + 4KMnO4 + 6H2SO4 -[t°]-> 5{бензойная кислота} + 4MnSO4 + 2K2SO4 + 11H2O", "{бензойная кислота} + NaHCO3 -> {бензоат натрия} + CO2 + H2O", "{бензоат натрия} + NaOH -[t°]-> {бензол} + Na2CO3"]}, {"id": "26-12", "rows": [["m:хлорбензол", ">", "X1", ">HCl", "m:фенол", ">H2, кат.", "X2", ">", "X3", ">KMnO4|H2SO4, t°", "X4"]], "xs": [["X1", "фенолят натрия", ["бензоат натрия", "бензилат натрия", "2-хлорфенолят натрия"]], ["X2", "циклогексанол", ["циклогексан", "циклогексанон", "бензиловый спирт"]], ["X3", "циклогексен", ["циклогексан", "циклогексанон", "бензол"]], ["X4", "адипиновая кислота", ["глутаровая кислота", "бензойная кислота", "циклогександиол-1,2"]]], "eq": ["{хлорбензол} + 2NaOH -[t°]-> {фенолят натрия} + NaCl + H2O", "{фенолят натрия} + HCl -> {фенол} + NaCl", "{фенол} + 3H2 -[Pt, t°]-> {циклогексанол}", "{циклогексанол} -[H2SO4, > 140°]-> {циклогексен} + H2O", "5{циклогексен} + 8KMnO4 + 12H2SO4 -[t°]-> 5{адипиновая кислота} + 8MnSO4 + 4K2SO4 + 12H2O"]}, {"id": "26-14", "rows": [["t:диэтиловый эфир", "<H2SO4", "X1", "<H2, Pt", "m:ацетальдегид", ">KMnO4|H2SO4, t°", "X3", ">Cl2, P (кр.)", "X4", ">NaHCO3", "X5"]], "xs": [["X1", "этанол", ["метанол", "этилен", "уксусная кислота"]], ["X3", "уксусная кислота", ["муравьиная кислота", "этанол", "ацетат калия"]], ["X4", "хлоруксусная кислота", ["дихлоруксусная кислота", "2-хлорпропановая кислота", "ацетилхлорид"]], ["X5", "хлорацетат натрия", ["ацетат натрия", "хлоруксусная кислота", "гидроксиацетат натрия"]]], "eq": ["5{ацетальдегид} + 2KMnO4 + 3H2SO4 -[t°]-> 5{уксусная кислота} + 2MnSO4 + K2SO4 + 3H2O", "{уксусная кислота} + Cl2 -[P (кр.)]-> {хлоруксусная кислота} + HCl", "{хлоруксусная кислота} + NaHCO3 -[t°]-> {хлорацетат натрия} + CO2 + H2O", "{ацетальдегид} + H2 -[Pt, t°]-> {этанол}", "2{этанол} -[H2SO4, < 140°]-> {диэтиловый эфир} + H2O"]}, {"id": "26-17", "rows": [["X1", ">H2SO4|180°", "X2", ">", "X3", ">изб. HBr", "t:1,2-дибромэтан", ">", "X4", ">[Ag(NH3)2]OH", "X5"]], "xs": [["X1", "этанол", ["метанол", "пропанол-1", "диэтиловый эфир"]], ["X2", "этилен", ["ацетилен", "этан", "пропен"]], ["X3", "этиленгликоль", ["этанол", "ацетальдегид", "пропандиол-1,2"]], ["X4", "ацетилен", ["этилен", "этан", "винилбромид"]], ["X5", "ацетиленид серебра", ["ацетиленид серебра (моно)", "пропинид серебра", "ацетат аммония"]]], "eq": ["{этанол} -[H2SO4, 180°]-> {этилен} + H2O", "3{этилен} + 2KMnO4 + 4H2O -> 3{этиленгликоль} + 2MnO2↓ + 2KOH", "{этиленгликоль} + 2HBr -> {1,2-дибромэтан} + 2H2O", "{1,2-дибромэтан} + 2NaOH -[спирт. р-р]-> {ацетилен} + 2NaBr + 2H2O", "{ацетилен} + 2[Ag(NH3)2]OH -> {ацетиленид серебра}↓ + 4NH3 + 2H2O"]}, {"id": "26-18", "rows": [["X1", ">KOH, H2O", "X2", ">H2SO4 (конц.)", "f:C4H8O"], ["X2", ">", "m:бутандиаль", ">KMnO4|H2SO4, t°", "X3", ">CH3OH (изб.)", "X4"]], "xs": [["X1", "1,4-дихлорбутан", ["1,2-дихлорбутан", "1-хлорбутан", "1,4-дихлорбутен-2"]], ["X2", "бутандиол-1,4", ["бутандиол-1,2", "бутандиол-2,3", "бутанол-1"]], ["X3", "бутандиовая кислота", ["бутандиол-1,4", "пропандиовая кислота", "бутановая кислота"]], ["X4", "диметилсукцинат", ["монометилсукцинат", "диэтилсукцинат", "метилбутаноат"]]], "eq": ["{1,4-дихлорбутан} + 2KOH -[водн. р-р, t°]-> {бутандиол-1,4} + 2KCl", "{бутандиол-1,4} + 2CuO -[t°]-> {бутандиаль} + 2Cu + 2H2O", "5{бутандиаль} + 4KMnO4 + 6H2SO4 -[t°]-> 5{бутандиовая кислота} + 4MnSO4 + 2K2SO4 + 6H2O", "{бутандиовая кислота} + 2CH3OH -> {диметилсукцинат} + 2H2O", "{бутандиол-1,4} -[H2SO4 (конц.)]-> {тетрагидрофуран} + H2O"]}, {"id": "26-19", "rows": [["m:нитробензол", "<", "X2", "<", "X1", "<KOH|спирт. р-р", "m:хлорциклогексан", ">", "X3", ">KMnO4|H2SO4, t°", "t:циклогексанон"]], "xs": [["X1", "циклогексен", ["циклогексанол", "циклогексан", "гексен-1"]], ["X2", "бензол", ["циклогексан", "толуол", "фенол"]], ["X3", "циклогексанол", ["циклогексен", "циклогександиол-1,2", "фенол"]]], "eq": ["{хлорциклогексан} + KOH -[спирт. р-р, t°]-> {циклогексен} + KCl + H2O", "{циклогексен} -[Pt, t°]-> {бензол} + 2H2", "{бензол} + HNO3 -[H2SO4, t°]-> {нитробензол} + H2O", "{хлорциклогексан} + KOH -[водн. р-р]-> {циклогексанол} + KCl", "5{циклогексанол} + 2KMnO4 + 3H2SO4 -[t°]-> 5{циклогексанон} + 2MnSO4 + K2SO4 + 8H2O"]}, {"id": "26-20", "rows": [["X1", ">AlCl3", "X2", ">Br2, hν", "X3", ">", "t:метилпропен", ">KMnO4|H2SO4, t°", "X4", ">", "t:пропанол-2"]], "xs": [["X1", "бутан", ["изобутан", "бутен-1", "пропан"]], ["X2", "изобутан", ["бутан", "метилпропен", "циклобутан"]], ["X3", "2-бром-2-метилпропан", ["2-бромбутан", "2-бромпропан", "1,2-дибром-2-метилпропан"]], ["X4", "ацетон", ["пропаналь", "уксусная кислота", "2-метилпропандиол-1,2"]]], "eq": ["{бутан} -[AlCl3]-> {изобутан}", "{изобутан} + Br2 -[hν]-> {2-бром-2-метилпропан} + HBr", "{2-бром-2-метилпропан} + KOH -[спирт. р-р]-> {метилпропен} + KBr + H2O", "5{метилпропен} + 8KMnO4 + 12H2SO4 -[t°]-> 5{ацетон} + 5CO2↑ + 8MnSO4 + 4K2SO4 + 17H2O", "{ацетон} + H2 -[Ni, t°]-> {пропанол-2}"]}, {"id": "25-4", "rows": [["m:4-изопропилбензойная кислота", ">NaOH|водн. р-р", "X1", ">NaOH, t°", "t:кумол", ">", "X2", ">", "t:циклогексанол", ">HCOOH|H2SO4, t°", "X3"]], "xs": [["X1", "4-изопропилбензоат натрия", ["бензоат натрия", "4-изопропилфенолят натрия", "терефталат натрия"]], ["X2", "фенол", ["бензол", "ацетон", "бензиловый спирт"]], ["X3", "циклогексилформиат", ["фенилформиат", "циклогексилацетат", "циклогексанкарбоновая кислота"]]], "eq": ["{4-изопропилбензойная кислота} + NaOH -[водн. р-р]-> {4-изопропилбензоат натрия} + H2O", "{4-изопропилбензоат натрия} + NaOH -[тв., t°]-> {кумол} + Na2CO3", "{кумол} + O2 -[кат., t°]-> {фенол} + {ацетон}", "{фенол} + 3H2 -[Pt, t°]-> {циклогексанол}", "{циклогексанол} + {муравьиная кислота} -[H^+, t°]-> {циклогексилформиат} + H2O"]}, {"id": "25-5", "rows": [["t:этанол", ">KMnO4|H2O, t°", "X1", ">электролиз", "X2", ">", "t:хлорэтан", ">NaOH|спирт. р-р", "X3", ">", "t:этилбензол"]], "xs": [["X1", "ацетат калия", ["уксусная кислота", "ацетальдегид", "формиат калия"]], ["X2", "этан", ["метан", "бутан", "этилен"]], ["X3", "этилен", ["этанол", "ацетилен", "этан"]]], "eq": ["3{этанол} + 4KMnO4 -[t°]-> 3{ацетат калия} + 4MnO2↓ + KOH + 4H2O", "2{ацетат калия} + 2H2O -[электролиз]-> {этан} + 2CO2↑ + 2KOH + H2↑", "{этан} + Cl2 -[hν]-> {хлорэтан} + HCl", "{хлорэтан} + NaOH -[спирт. р-р]-> {этилен} + NaCl + H2O", "{бензол} + {этилен} -[кат., t°]-> {этилбензол}"]}, {"id": "25-9", "rows": [["m:бензол", ">", "X1", ">", "X2", ">Na, t°", "m:бициклогексил", "<электролиз", "X3", "<KMnO4|KOH, t°", "m:циклогексанкарбальдегид"]], "xs": [["X1", "циклогексан", ["гексан", "циклогексен", "метилциклопентан"]], ["X2", "хлорциклогексан", ["хлорбензол", "1,2-дихлорциклогексан", "1-хлоргексан"]], ["X3", "циклогексанкарбоксилат калия", ["циклогексанкарбоновая кислота", "бензоат калия", "циклогексанолят калия"]]], "eq": ["{бензол} + 3H2 -[Pt, t°]-> {циклогексан}", "{циклогексан} + Cl2 -[hν]-> {хлорциклогексан} + HCl", "2{хлорциклогексан} + 2Na -[t°]-> {бициклогексил} + 2NaCl", "{циклогексанкарбальдегид} + 2KMnO4 + 3KOH -[t°]-> {циклогексанкарбоксилат калия} + 2K2MnO4 + 2H2O", "2{циклогексанкарбоксилат калия} + 2H2O -[электролиз]-> {бициклогексил} + 2CO2↑ + 2KOH + H2↑"]}, {"id": "25-14", "rows": [["t:этен", ">H2O", "X1", ">", "X2", ">", "t:бутен-2", ">KMnO4|H2SO4, t°", "X3", ">Cl2|P (кр.)", "X4"]], "xs": [["X1", "этанол", ["этиленгликоль", "ацетальдегид", "диэтиловый эфир"]], ["X2", "бутадиен-1,3", ["бутен-1", "бутан", "бутин-1"]], ["X3", "уксусная кислота", ["пропановая кислота", "ацетальдегид", "бутандиол-2,3"]], ["X4", "хлоруксусная кислота", ["дихлоруксусная кислота", "2-хлорпропановая кислота", "ацетилхлорид"]]], "eq": ["{этилен} + H2O -[H^+]-> {этанол}", "2{этанол} -[Al2O3, ZnO]-> {бутадиен-1,3} + 2H2O + H2↑", "{бутадиен-1,3} + H2 -[t°]-> {бутен-2}", "5{бутен-2} + 8KMnO4 + 12H2SO4 -[t°]-> 10{уксусная кислота} + 8MnSO4 + 4K2SO4 + 12H2O", "{уксусная кислота} + Cl2 -[P (кр.)]-> {хлоруксусная кислота} + HCl"]}, {"id": "25-15", "rows": [["m:ацетилен", ">", "X1", ">KOH|водн. р-р", "t:ацетальдегид", ">", "t:ацетат аммония", ">Ba(OH)2", "X2", ">t°", "X3"]], "xs": [["X1", "1,1-дихлорэтан", ["1,2-дихлорэтан", "хлорэтан", "винилхлорид"]], ["X2", "ацетат бария", ["уксусная кислота", "пропионат бария", "ацетат натрия"]], ["X3", "ацетон", ["ацетальдегид", "пропаналь", "пентанон-3"]]], "eq": ["{ацетилен} + 2HCl -> {1,1-дихлорэтан}", "{1,1-дихлорэтан} + 2KOH -[водн. р-р]-> {ацетальдегид} + 2KCl + H2O", "{ацетальдегид} + 2[Ag(NH3)2]OH -[t°]-> {ацетат аммония} + 2Ag↓ + 3NH3 + H2O", "2{ацетат аммония} + Ba(OH)2 -> {ацетат бария} + 2NH3↑ + 2H2O", "{ацетат бария} -[t°]-> {ацетон} + BaCO3"]}, {"id": "25-16", "rows": [["t:1,2-дибромэтан", ">KOH|спирт. р-р", "X1", ">H2O, Hg²⁺", "X2", ">[Ag(NH3)2]OH|t°", "m:ацетат аммония", ">Ba(OH)2", "X3", ">t°", "m:ацетон"]], "xs": [["X1", "ацетилен", ["этилен", "винилбромид", "этиленгликоль"]], ["X2", "ацетальдегид", ["этанол", "ацетон", "уксусная кислота"]], ["X3", "ацетат бария", ["уксусная кислота", "пропионат бария", "ацетат натрия"]]], "eq": ["{1,2-дибромэтан} + 2KOH -[спирт. р-р, t°]-> {ацетилен} + 2KBr + 2H2O", "{ацетилен} + H2O -[Hg^2+]-> {ацетальдегид}", "{ацетальдегид} + 2[Ag(NH3)2]OH -[t°]-> {ацетат аммония} + 2Ag↓ + 3NH3 + H2O", "2{ацетат аммония} + Ba(OH)2 -> {ацетат бария} + 2NH3↑ + 2H2O", "{ацетат бария} -[t°]-> {ацетон} + BaCO3"]}, {"id": "25-18", "rows": [["X1", ">CuO", "X2", ">K2Cr2O7|H2SO4, t°", "t:уксусная кислота", ">CaO", "X3", ">", "t:ацетон", ">H2, Ni", "X4"]], "xs": [["X1", "этанол", ["метанол", "пропанол-1", "этиленгликоль"]], ["X2", "ацетальдегид", ["ацетон", "пропаналь", "диэтиловый эфир"]], ["X3", "ацетат кальция", ["ацетат натрия", "пропионат кальция", "формиат кальция"]], ["X4", "пропанол-2", ["пропанол-1", "пропан", "пропен"]]], "eq": ["{этанол} + CuO -> {ацетальдегид} + Cu + H2O", "3{ацетальдегид} + K2Cr2O7 + 4H2SO4 -[t°]-> 3{уксусная кислота} + Cr2(SO4)3 + K2SO4 + 4H2O", "2{уксусная кислота} + CaO -> {ацетат кальция} + H2O", "{ацетат кальция} -[t°]-> {ацетон} + CaCO3", "{ацетон} + H2 -[Ni]-> {пропанол-2}"]}];
+const SECNAME="кислородсодержащие";
+const $=id=>document.getElementById(id);
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const tg=window.Telegram&&window.Telegram.WebApp;const inTG=!!(tg&&tg.initData);
+if(tg){try{tg.ready();tg.expand();if(inTG&&tg.BackButton){tg.BackButton.show();tg.BackButton.onClick(()=>{location.href='index.html';});}}catch(e){}}
+const xl=x=>'X<sub>'+x.slice(1)+'</sub>';
+const mol=(k,s)=>MOL.svg(M[k],s||1);
+function fx(s){ // формула/условие текстом
+  return fml(String(s).replace(/([A-Z][a-z]?)\+(?=[,\s]|$)/g,'$1^+'));
+}
+function cyear(id){return 'ЕГЭ 20'+id.split('-')[0];}
+// ---- цепочка
+function nodeHtml(t,c,solved,curX){
+  if(/^X\d$/.test(t)){
+    if(solved[t])return '<span class="nd x done">'+mol(solved[t],.74)+'</span>';
+    return '<span class="nd x'+(t===curX?' cur':'')+'"><span>'+xl(t)+'</span></span>';}
+  if(t.startsWith('m:'))return '<span class="nd m">'+mol(t.slice(2),.74)+'</span>';
+  if(t.startsWith('t:'))return '<span class="nd t"><span>'+esc(t.slice(2))+'</span></span>';
+  if(t.startsWith('f:'))return '<span class="nd f"><span>'+fx(t.slice(2))+'</span></span>';
+  const dir=t[0],[tp,bt]=t.slice(1).split('|');
+  const lab=s=>(s||'').replace(/\+X(\d)/,'+X<sub>$1</sub>');
+  return '<span class="ar"><span class="tp">'+lab(fx(tp||''))+'</span><span class="ln">'+(dir==='>'?'⟶':'⟵')+'</span><span class="bt">'+fx(bt||'')+'</span></span>';
+}
+function chainHtml(c,solved,curX){
+  return c.rows.map((r,i)=>'<div class="chain'+(i?' br':'')+(i===0&&c.rows.length>1?' has-br':'')+'">'+(i?'<span class="nd t" style="font-size:11px;color:var(--grey)">из '+xl(r[0])+':</span>':'')+r.map(t=>nodeHtml(t,c,solved,curX)).join('')+'</div>').join('');
+}
+// ---- уравнение
+function eqHtml(e,hl){
+  const m=e.split(/\s-(?:\[([^\]]*)\]-)?>\s/);const L=m[0],cond=m[1]||'',R=m[2];
+  const side=s=>s.split(' + ').map(it=>{
+    const q=it.match(/^(\d*)\{([^}]+)\}(.*)$/);
+    if(q)return (q[1]?'<span class="k">'+q[1]+'</span>':'')+'<span class="'+(q[2]===hl?'hl':'')+'">'+mol(q[2],.8)+'</span>'+(q[3]?'<span>'+fx(q[3])+'</span>':'');
+    const c=it.match(/^(\d*)(.*)$/);return '<span>'+(c[1]?c[1]:'')+fx(c[2])+'</span>';
+  }).join('<span>+</span>');
+  return '<div class="eq">'+side(L)+'<span class="ea"><span>'+fx(cond)+'</span><span class="ln">⟶</span></span>'+side(R)+'</div>';
+}
+// ---- попытка
+let tasks=[],cur=0,answered=false,log=[],t0=0,curLevel=1,tries=0;
+function start(k){
+  curLevel=k;const c=CH[k-1];tasks=[];
+  c.xs.forEach((x,i)=>tasks.push({c,x:x[0],a:x[1],d:x[2],i,last:i===c.xs.length-1,name:'Цепочка '+k+' · '+x[0]}));
+  cur=0;log=[];t0=Date.now();
+  $('start').classList.add('hidden');$('result').classList.add('hidden');$('quiz').classList.remove('hidden');window.scrollTo(0,0);show();
+}
+function listHtml(){
+  $('clist').innerHTML=CH.map((c,i)=>'<button class="lv-btn" type="button" data-l="'+(i+1)+'"><span class="dot">'+(i+1)+'</span><span><b>Цепочка '+(i+1)+'</b><small>'+cyear(c.id)+'</small></span></button>').join('');
+  document.querySelectorAll('#clist .lv-btn').forEach(b=>b.onclick=()=>start(+b.dataset.l));
+  if(!inTG){let st={};try{st=JSON.parse(localStorage.getItem('chains:'+location.pathname.split('/').pop())||'{}');}catch(e){}
+    document.querySelectorAll('#clist .lv-btn').forEach(b=>{const r=st[b.dataset.l];if(r){const sp=document.createElement('span');sp.className='lv-best loc';sp.textContent='✓ '+r;b.appendChild(sp);}});}
+}
+function solvedFor(t){const s={};for(const x of t.c.xs.slice(0,t.i))s[x[0]]=x[1];return s;}
+function show(){
+  const t=tasks[cur];answered=false;tries=0;
+  $('num').textContent='Цепочка '+curLevel+' · '+xl(t.x).replace(/<\/?sub>/g,'');$('cid').textContent=cyear(t.c.id);
+  $('bar').style.width=(cur/tasks.length*100)+'%';
+  $('chainbox').innerHTML=chainHtml(t.c,solvedFor(t),t.x);
+  $('qq').innerHTML='Какое вещество скрывается под <b>'+xl(t.x)+'</b>?';
+  t.opts=t.opts||shuffle([t.a].concat(t.d));
+  $('opts').innerHTML=t.opts.map((k,i)=>'<button class="copt" type="button" data-i="'+i+'"><span class="n">'+(i+1)+'</span>'+mol(k,1)+'</button>').join('');
+  document.querySelectorAll('#opts .copt').forEach(b=>b.onclick=()=>check(+b.dataset.i));
+  $('fbx').innerHTML='';$('next').classList.add('hidden');
+}
+function check(i){
+  if(answered)return;const t=tasks[cur];const k=t.opts[i];const btn=document.querySelector('#opts .copt[data-i="'+i+'"]');
+  if(btn.classList.contains('wrong'))return;
+  const ok=k===t.a;tries++;
+  if(tries===1)log.push({t,ok,user:k,correct:t.a});
+  if(!ok){btn.classList.add('wrong');
+    $('fbx').innerHTML='<div class="hint"><b>Не то вещество.</b> Посмотри на условия стадий рядом с '+xl(t.x)+': из чего оно получается и во что превращается дальше. Попробуй ещё раз.</div>';return;}
+  answered=true;
+  document.querySelectorAll('#opts .copt').forEach((b,j)=>{b.disabled=true;if(j===i)b.classList.add('right');else if(!b.classList.contains('wrong'))b.classList.add('off');});
+  const s=solvedFor(t);s[t.x]=t.a;$('chainbox').innerHTML=chainHtml(t.c,s,null);
+  const mine=t.c.eq.filter(e=>e.includes('{'+t.a+'}'));
+  let h='<div class="okm">✓ '+(tries===1?'Верно! ':'Теперь верно. ')+xl(t.x)+' — '+esc(t.a)+'</div><div class="rxs"><h4>Реакции с '+xl(t.x)+'</h4>'+mine.map(e=>eqHtml(e,t.a)).join('');
+  if(t.last)h+='<h4>Все уравнения цепочки</h4>'+t.c.eq.map(e=>eqHtml(e,null)).join('');
+  $('fbx').innerHTML=h+'</div>';
+  $('next').classList.remove('hidden');$('next').textContent=t.last?'Готово — результат':'Дальше';
+}
+function next(){if(!answered)return;cur++;cur<tasks.length?show():finish();window.scrollTo(0,0);}
+function finish(){
+  const right=log.filter(x=>x.ok).length,n=log.length,sec=Math.round((Date.now()-t0)/1000);
+  const d=new Date(),pad=x=>String(x).padStart(2,'0');
+  $('quiz').classList.add('hidden');$('result').classList.remove('hidden');
+  $('rName').textContent='Цепочка '+curLevel+' · '+cyear(CH[curLevel-1].id);
+  if(!inTG){try{const f='chains:'+location.pathname.split('/').pop();const st=JSON.parse(localStorage.getItem(f)||'{}');st[curLevel]=right+'/'+n;localStorage.setItem(f,JSON.stringify(st));}catch(e){}}
+  $('nextCh').classList.toggle('hidden',curLevel>=CH.length);
+  $('rMeta').textContent=pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'+d.getFullYear()+', '+pad(d.getHours())+':'+pad(d.getMinutes())+' · время: '+Math.floor(sec/60)+' мин '+pad(sec%60)+' с';
+  $('rScore').innerHTML=right+'<small>/'+n+'</small>';
+  const p=Math.round(right/n*100);
+  $('rVerdict').textContent=p===100?'Идеально!':p>=90?'Отлично!':p>=75?'Хорошо':p>=50?'Нужно потренироваться':'Повтори теорию и попробуй снова';
+  $('rPct').textContent=p+'% верно с первой попытки · цепочка засчитана';
+  $('rGrid').innerHTML=log.map((x,i)=>'<div class="'+(x.ok?'g':'r')+'">'+(i+1)+'</div>').join('');
+  const bad=log.map((x,i)=>({...x,i})).filter(x=>!x.ok);
+  $('rMist').innerHTML=bad.length===0?'<div class="perfect">Ни одной ошибки</div>':
+    '<h3>Ошибки</h3><table><tr><th>№</th><th>Задание</th><th>Ответ</th><th>Верно</th></tr>'+
+    bad.map(x=>'<tr><td>'+(x.i+1)+'</td><td>'+esc(x.t.name)+'</td><td class="no">'+esc(x.user)+'</td><td class="yes">'+esc(x.correct)+'</td></tr>').join('')+'</table>';
+  window.scrollTo(0,0);
+}
+listHtml();
+$('rnd').onclick=()=>start(1+Math.floor(Math.random()*CH.length));
+$('next').onclick=next;
+$('againLvl').onclick=()=>start(curLevel);
+$('nextCh').onclick=()=>start(curLevel+1);
+$('toLevels').onclick=()=>{$('result').classList.add('hidden');$('quiz').classList.add('hidden');$('start').classList.remove('hidden');listHtml();window.scrollTo(0,0);};
+document.addEventListener('keydown',e=>{if($('quiz').classList.contains('hidden')||e.key!=='Enter'||!answered)return;e.preventDefault();next();});
+// перерисовать формулы, когда загрузится шрифт (ширины подписей)
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>MOL.reset());
+
+/* ---- полоска прогресса и сохранение результата ---- */
+(function(){
+  const API=(()=>{let a=new URLSearchParams(location.search).get('api');try{if(a)sessionStorage.setItem('api',a);else a=sessionStorage.getItem('api');}catch(e){}return a;})();
+  const css=document.createElement('style');
+  css.textContent='#quiz .bar{display:none}.seg{display:flex;gap:3px;margin:-4px 0 4px}.seg i{flex:1;height:8px;border-radius:4px;background:#ece8f8;transition:background .2s}.seg i.g{background:#1f9d6b}.seg i.r{background:#e0475b}.seg i.c{background:#8153EC;box-shadow:0 0 0 2px #d9ccff}.segl{text-align:right;font-size:12px;color:#737373;margin-bottom:14px}.saved{margin:0 0 16px;background:#e3f6ee;color:#1f9d6b;border-radius:10px;padding:8px 12px;font-size:14px;font-weight:600;display:inline-block}';
+  document.head.appendChild(css);
+  const bar=document.querySelector('#quiz .bar');const seg=document.createElement('div');seg.className='seg';const segl=document.createElement('div');segl.className='segl';
+  bar.after(seg);seg.after(segl);
+  function paint(){if(!tasks.length)return;seg.innerHTML=tasks.map((t,i)=>'<i class="'+(i<log.length?(log[i].ok?'g':'r'):(i===cur?'c':''))+'"></i>').join('');const left=tasks.length-log.length;segl.textContent=left?'осталось '+left:'все задания пройдены';}
+  const _show=show;show=function(){_show.apply(this,arguments);paint();};
+  const _check=check;check=function(){_check.apply(this,arguments);paint();};
+  const _finish=finish;finish=function(){_finish.apply(this,arguments);save();};
+  
+  function save(){
+    const old=document.querySelector('#result .saved');if(old)old.remove();
+    const tg=window.Telegram&&window.Telegram.WebApp;if(!API||!tg||!tg.initData)return;
+    const mistakes=[...document.querySelectorAll('#rMist tr')].slice(1).map(tr=>tr.cells[1]?tr.cells[1].innerText.replace(/\s+/g,' ').trim():'').filter(Boolean);
+    const body={initData:tg.initData,file:location.pathname.split('/').pop(),level:curLevel,score:log.filter(x=>x.ok).length,total:log.length,sec:Math.round((Date.now()-t0)/1000),mistakes};
+    fetch(API.replace(/\/$/,'')+'/api/result',{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify(body)})
+      .then(r=>r.json()).then(j=>{if(j.ok){const d=document.createElement('div');d.className='saved';d.textContent='✓ Результат сохранён';const sc=document.querySelector('#result .score');if(sc)sc.after(d);}}).catch(()=>{});
+  }
+})();
+</script>
+<script>
+/* ---- лучший результат ученика на кнопках уровней ---- */
+(function(){
+  const tg=window.Telegram&&window.Telegram.WebApp;
+  let API=null;try{API=new URLSearchParams(location.search).get('api')||sessionStorage.getItem('api');}catch(e){}
+  if(!API||!tg||!tg.initData)return;
+  const file=location.pathname.split('/').pop();
+  const css=document.createElement('style');
+  css.textContent='.lv-best{margin-left:auto;flex:none;font-size:13px;font-weight:700;border-radius:8px;padding:5px 9px;white-space:nowrap;font-variant-numeric:tabular-nums}.lv-best.c3{background:#e3f6ee;color:#1f9d6b}.lv-best.c2{background:#fff2dc;color:#c27a00}.lv-best.c1{background:#fde8eb;color:#e0475b}';
+  document.head.appendChild(css);
+  function paint(rows){
+    const best={};
+    rows.filter(r=>r.file===file).forEach(r=>{const b=best[r.level];if(!b||r.score/r.total>b.score/b.total)best[r.level]=r;});
+    document.querySelectorAll('.lv-btn[data-l]').forEach(btn=>{
+      let s=btn.querySelector('.lv-best');const b=best[btn.dataset.l];
+      if(!b){if(s)s.remove();return;}
+      if(!s){s=document.createElement('span');btn.appendChild(s);}
+      const p=b.score*100/b.total;
+      s.className='lv-best '+(p>=85?'c3':p>=60?'c2':'c1');
+      s.textContent=(p>=70?'✓ ':'')+b.score+'/'+b.total;
+      s.title='Твой лучший результат';
+    });
+  }
+  function load(){
+    fetch(API.replace(/\/$/,'')+'/api/me',{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({initData:tg.initData})})
+      .then(r=>r.json()).then(d=>{if(d.ok)paint(d.rows||[]);}).catch(()=>{});
+  }
+  load();
+  const tl=document.getElementById('toLevels');if(tl)tl.addEventListener('click',load);
+})();
+</script>
+</body>
+</html>
