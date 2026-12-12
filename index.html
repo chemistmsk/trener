@@ -102,7 +102,7 @@ function prog(it) {
     const p = b.score * 100 / b.total; if (p >= 70) done++;
     cells += '<i class="' + (p >= 85 ? 'c3' : p >= 60 ? 'c2' : 'c1') + '" title="' + esc((it.levelNames && it.levelNames[l - 1]) || 'уровень ' + l) + '">' + b.score + '/' + b.total + '</i>';
   }
-  return '<div class="prog">пройдено ' + done + ' из ' + n + ': ' + cells + '</div>';
+  return '<div class="prog">пройдено ' + done + ' из ' + n + '</div>';
 }
 function card(it) {
   return !it.file
